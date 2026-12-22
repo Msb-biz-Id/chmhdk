@@ -162,6 +162,8 @@ database.default.timezone = Asia/Jakarta
 #--------------------------------------------------------------------
 # CLOUDFLARE TURNSTILE (isi key asli dari dashboard Cloudflare)
 #--------------------------------------------------------------------
+# Aktif/nonaktifkan Turnstile (true/false)
+turnstile.enabled = true
 turnstile.siteKey = 'SITE_KEY_ASLI'
 turnstile.secretKey = 'SECRET_KEY_ASLI'
 
@@ -294,7 +296,7 @@ Catatan:
 - `writable/.htaccess` ada (`Deny from all`).
 - `public/.htaccess` ada (rewrite CI4 + blokir webshell/QUERY_STRING berbahaya).
 - HTTPS aktif (AutoSSL / Cloudflare), `cookie.secure = true`, `app.forceGlobalSecureRequests = true`.
-- `turnstile.siteKey` & `turnstile.secretKey` memakai key asli (bukan `1x000...` test key).
+- `turnstile.enabled = true` untuk mengaktifkan Turnstile (widget tampil & verifikasi berjalan), `false` untuk menonaktifkan. Untuk produksi gunakan `turnstile.enabled = true` dengan `turnstile.siteKey` & `turnstile.secretKey` asli (bukan `1x000...` test key).
 - Ganti semua password akun seed; hapus akun yang tidak dipakai.
 - Pastikan `public/error_log` dan `public/system_errors.log` tidak ada/terlindungi; log CI4 ada di `writable/logs/`.
 - Aktifkan backup berkala (cPanel Backup / database).

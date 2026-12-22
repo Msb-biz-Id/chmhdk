@@ -61,22 +61,30 @@ class Turnstile
     }
 
     /**
-     * Get the site key for frontend widget
-     *
-     * @return string
+     * Get the site key for frontend widget.
+     * Returns empty string when Turnstile is disabled so the widget is hidden.
      */
     public function getSiteKey(): string
     {
-        return $this->config->siteKey ?? '';
+        if (!$this->isConfigured()) {
+            return '';
+        }
+
+        return (string) ($this->config->siteKey ?? '');
     }
 
     /**
-     * Check if Turnstile is configured
+     * Check if Turnstile is enabled and configured.
      *
-     * @return bool
+     * Active only when turnstile.enabled = true AND both keys are real
+     * (not empty, not placeholder, not Cloudflare test keys).
      */
     public function isConfigured(): bool
     {
+        if (empty($this->config->enabled)) {
+            return false;
+        }
+
         $siteKey = (string) ($this->config->siteKey ?? '');
         $secretKey = (string) ($this->config->secretKey ?? '');
 

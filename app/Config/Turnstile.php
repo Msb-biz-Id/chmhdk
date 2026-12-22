@@ -7,6 +7,13 @@ use CodeIgniter\Config\BaseConfig;
 class Turnstile extends BaseConfig
 {
     /**
+     * Cloudflare Turnstile enabled switch (from .env: turnstile.enabled)
+     * true  = Turnstile verification active
+     * false = Turnstile disabled (widget hidden, verification skipped)
+     */
+    public bool $enabled = false;
+
+    /**
      * Cloudflare Turnstile Site Key (public)
      */
     public string $siteKey = '';
@@ -25,7 +32,11 @@ class Turnstile extends BaseConfig
     {
         parent::__construct();
 
-        $this->siteKey = env('turnstile.siteKey', $this->siteKey);
-        $this->secretKey = env('turnstile.secretKey', $this->secretKey);
+        $enabled = env('turnstile.enabled', false);
+        $this->enabled = filter_var($enabled, FILTER_VALIDATE_BOOLEAN);
+
+        $this->siteKey = (string) env('turnstile.siteKey', '');
+        $this->secretKey = (string) env('turnstile.secretKey', '');
+        $this->verifyUrl = (string) env('turnstile.verifyUrl', $this->verifyUrl);
     }
 }

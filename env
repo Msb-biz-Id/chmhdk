@@ -67,3 +67,10 @@
 #--------------------------------------------------------------------
 
 # logger.threshold = 4
+
+#--------------------------------------------------------------------
+# CLOUDFLARE TURNSTILE (true = aktif, false = nonaktif)
+#--------------------------------------------------------------------
+turnstile.enabled = false
+turnstile.siteKey = ''
+turnstile.secretKey = ''
