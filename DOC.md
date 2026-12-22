@@ -169,7 +169,9 @@ turnstile.secretKey = 'SECRET_KEY_ASLI'
 # SESSION
 #--------------------------------------------------------------------
 session.driver = 'CodeIgniter\Session\Handlers\FileHandler'
-session.savePath = '/home/USER_CPANEL/repositories/chmhdk/writable/session'
+# Biarkan kosong/tidak diisi: CodeIgniter otomatis memakai WRITEPATH . 'session'
+# (mengikuti lokasi folder project, tanpa perlu menulis nama user cPanel).
+# session.savePath =
 session.cookieName = 'chm_session'
 session.matchIP = false
 session.timeToUpdate = 300
@@ -193,7 +195,17 @@ uploads.maxSizeMB = 2
 ```
 
 Penting:
-- `session.savePath` **wajib path absolut server** (bukan `D:/AI/CHM/...` dan bukan relatif).
+- `session.savePath` **tidak perlu diisi** di `.env`; hapus atau komentari barisnya. CodeIgniter memakai default `WRITEPATH . 'session'` dari `app/Config/Session.php` yang otomatis menunjuk ke `writable/session` di folder project — tidak perlu menulis `/home/NAMA_USER/...` maupun path lokal `D:/...`.
+- Jika memang harus mengisi path absolut (misal folder session dipindah ke luar project), cari path-nya langsung di server tanpa menebak nama user:
+
+  ```bash
+  cd ~/repositories/chmhdk
+  readlink -f writable/session      # contoh hasil: /home/abcd123/repositories/chmhdk/writable/session
+  # atau
+  php -r 'echo realpath("writable/session"), PHP_EOL;'
+  ```
+
+  Lalu salin hasilnya ke `session.savePath`. Jangan pernah menyalin path lokal Windows (`D:/AI/CHM/...`) ke server.
 - `app.baseURL` sesuai domain produksi, diakhiri `/`.
 - `CI_ENVIRONMENT = production` agar stack trace tidak tampil ke publik.
 - `database.default.DBDriver = MySQLi` dan nama DB/user memakai prefix cPanel (`cpuser_...`).
@@ -480,7 +492,7 @@ mysql -u cpuser_chmuser -p cpuser_chmdb < ~/backup_chm_YYYY-MM-DD.sql
 | 404 semua route | `mod_rewrite`/document root salah | Arahkan doc root ke `public/`, pastikan `public/.htaccess` ada |
 | Ikon/stylesheet hilang | `public/assets/` tidak terupload | Pastikan `public/assets/` ikut commit/deploy |
 | Login gagal terus | cookie secure/domain atau Turnstile | Sesuaikan `app.baseURL`, `cookie.secure`, isi key Turnstile asli |
-| Session error / tidak bisa login | `session.savePath` relatif/salah | Set path absolut server dan `chmod 775 writable/session` |
+| Session error / tidak bisa login | `session.savePath` diisi path salah (mis. path lokal Windows) | Kosongkan `session.savePath` di `.env` (otomatis `writable/session`) dan `chmod 775 writable/session` |
 | Upload gagal | folder `public/uploads` tidak writable / `upload_max_filesize` kecil | chmod 775, naikkan `upload_max_filesize` & `post_max_size` |
 | Error `Array to string conversion` | kode lama | Pastikan update terbaru (sudah diperbaiki) |
 
