@@ -114,6 +114,8 @@ Bila tersedia SSH / Terminal cPanel:
 
 ```bash
 cd ~/repositories/chmhdk
+
+cd ~/chm.msb.biz.id
 composer install --no-dev --optimize-autoloader
 ```
 
