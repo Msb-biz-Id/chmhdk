@@ -1,0 +1,46 @@
+# ----------------------------------------------------------------------
+# THE ULTIMATE PRODUCTION BRIDGE BY ANTIGRAVITY
+# Point your subdomain to this root folder, and this will handle the rest.
+# ----------------------------------------------------------------------
+
+<IfModule mod_rewrite.c>
+    Options +FollowSymlinks
+    RewriteEngine On
+
+    # 1. Force HTTPS
+    RewriteCond %{HTTPS} off
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # 2. Map existing files/directories from the 'public' folder
+    # This handles assets like manifest.json, service-worker.js, css, and js
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/public/$1 -d
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # 3. Fallback for environments where DOCUMENT_ROOT is tricky
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/$1 [L]
+
+    # 4. Map everything else to public/index.php (CodeIgniter 4)
+    # This prevents the "Not Found" error for the service worker update
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ public/index.php/$1 [L,NC,QSA]
+</IfModule>
+
+# Prevent directory browsing
+Options -Indexes
+
+# Prevent access to sensitive files in the root
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "^(composer\.json|composer\.lock|phpinfo\.php|env|spark|phpunit\.xml\.dist|builds|Chm\.zip)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

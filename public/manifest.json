@@ -1,0 +1,37 @@
+{
+  "name": "Pengaduan ITB Tuban",
+  "short_name": "ITB Tuban",
+  "description": "Sistem Pengaduan Online Institut Teknologi dan Bisnis Tuban",
+  "categories": ["education", "productivity"],
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3B82F6",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type" : "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type" : "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kirim Pengaduan",
+      "url": "/#pengaduan-form",
+      "description": "Kirim pengaduan baru"
+    },
+    {
+      "name": "Statistik",
+      "url": "/statistik",
+      "description": "Lihat statistik pengaduan"
+    }
+  ]
+}
