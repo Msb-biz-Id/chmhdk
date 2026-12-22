@@ -1,0 +1,33 @@
+# Protect uploads: no PHP execution, no directory listing, safe types only
+Options -Indexes -ExecCGI
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php5.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+RemoveHandler .php .phtml .php3 .php4 .php5 .php6 .php7 .php8 .phar
+AddType text/plain .php .phtml .php3 .php4 .php5 .php6 .php7 .php8 .phar
+
+# Never sniff content types
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Only allow safe file types
+<FilesMatch "\.(?i:jpe?g|png|gif|webp|pdf|docx?|xlsx?)$">
+    Order Deny,Allow
+    Allow from all
+</FilesMatch>
+
+# Deny everything else
+Order Allow,Deny
+Deny from all

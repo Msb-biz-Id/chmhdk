@@ -142,7 +142,7 @@ public/error_log
 public/system_errors.log
 *.log
 builds
-uploads/
+/uploads/
 scratch/
 public/uploads/*
 !public/uploads/.htaccess
