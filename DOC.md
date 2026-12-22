@@ -321,11 +321,136 @@ Jangan hapus folder `public/assets/` dari repo.
 
 ## 12. Update aplikasi di kemudian hari
 
-1. Push perubahan dari lokal (build asset dulu bila ada perubahan frontend).
+### Langkah singkat (Git Version Control)
+
+1. Push perubahan dari lokal (build asset dulu bila ada perubahan frontend: `npm run build`).
 2. cPanel → **Git Version Control → Pull** (Opsi A) atau timpa file manual via File Manager (jangan timpa `.env` dan `writable/`).
 3. Bila ada migrasi baru: `php spark migrate --all`.
 4. Bila `composer.lock` berubah: `composer install --no-dev --optimize-autoloader`.
 5. Bersihkan cache bila perlu: hapus isi `writable/cache/*`.
+
+### Update lewat Terminal / SSH cPanel (lengkap)
+
+Login ke Terminal/SSH cPanel (cPanel → **Terminal**), lalu jalankan langkah berikut.
+
+1. Masuk ke folder aplikasi (sesuaikan path — cek di File Manager):
+
+   ```bash
+   cd ~/repositories/chmhdk
+   # atau jika deploy langsung ke subdomain, misal:
+   # cd ~/chm.msb.biz.id
+   ```
+
+2. Cek status repo sebelum update, pastikan tidak ada perubahan lokal yang tertimpa:
+
+   ```bash
+   git status
+   git log --oneline -3
+   ```
+
+   Bila ada modifikasi lokal yang tidak diinginkan (misal `.env` tidak ikut ter-track, jadi aman):
+
+   ```bash
+   git stash -u        # simpan sementara (opsional)
+   ```
+
+3. Ambil update terbaru dari GitHub:
+
+   ```bash
+   git fetch origin
+   git checkout main          # pastikan di branch main
+   git pull origin main       # gunakan --rebase bila ada commit lokal
+   ```
+
+   Jika ada konflik:
+
+   ```bash
+   git rebase --abort         # batalkan bila perlu
+   # atau selesaikan konflik lalu: git add . && git rebase --continue
+   ```
+
+4. Update dependency PHP bila `composer.json`/`composer.lock` berubah:
+
+   ```bash
+   composer install --no-dev --optimize-autoloader
+   ```
+
+   Bila server tidak punya Composer: upload folder `vendor/` baru dari lokal lewat File Manager (timpa yang lama).
+
+5. Jalankan migrasi database baru (aman dijalankan berulang; hanya batch baru yang dieksekusi):
+
+   ```bash
+   php spark migrate --all
+   php spark migrate:status
+   ```
+
+   Cek semua baris berstatus `Migrated`.
+
+6. Pastikan permission folder runtime & upload tetap benar:
+
+   ```bash
+   chmod -R 775 writable
+   chmod 644 writable/.htaccess public/.htaccess public/uploads/.htaccess
+   chmod -R 755 public/assets
+   mkdir -p writable/session writable/cache writable/logs public/uploads
+   ```
+
+7. Bersihkan cache/kompilasi lama bila ada perubahan konfigurasi atau tampilan:
+
+   ```bash
+   rm -rf writable/cache/*
+   rm -f writable/session/chm_session*   # opsional: paksa semua user login ulang
+   ```
+
+8. Smoke test singkat setelah update (lewat terminal):
+
+   ```bash
+   curl -I https://chm.msb.biz.id/
+   curl -I https://chm.msb.biz.id/auth/login
+   curl -I https://chm.msb.biz.id/assets/css/app.css
+   ```
+
+   Hasil yang diharapkan: `HTTP/1.1 200 OK` (atau `302` untuk redirect halaman yang butuh login).
+
+9. Cek log bila ada error:
+
+   ```bash
+   tail -n 50 writable/logs/log-$(date +%F).log
+   ```
+
+### Update hanya asset frontend (tanpa ubah PHP)
+
+```bash
+cd ~/repositories/chmhdk
+git pull origin main          # pastikan commit lokal sudah memuat public/assets hasil npm run build
+chmod -R 755 public/assets
+rm -rf writable/cache/*
+curl -I https://chm.msb.biz.id/assets/css/app.css
+```
+
+### Rollback cepat ke commit sebelumnya
+
+```bash
+cd ~/repositories/chmhdk
+git log --oneline -5          # catat hash commit terakhir yang stabil
+git checkout <hash-commit-stabil>
+# atau kembali ke branch main terakhir:
+git checkout main
+```
+
+Jika rollback melibatkan migrasi database, restore backup MySQL (lihat bagian 13) sebelum/sesudah rollback.
+
+### Satu perintah gabungan (opsional, untuk update rutin)
+
+```bash
+cd ~/repositories/chmhdk && \
+git fetch origin && git pull origin main && \
+composer install --no-dev --optimize-autoloader && \
+php spark migrate --all && \
+chmod -R 775 writable && chmod 644 writable/.htaccess public/.htaccess public/uploads/.htaccess && \
+rm -rf writable/cache/* && \
+echo "Update selesai: $(git log --oneline -1)"
+```
 
 ---
 
