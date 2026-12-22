@@ -3,7 +3,6 @@
 namespace Config;
 
 use CodeIgniter\Events\Events;
-use CodeIgniter\Exceptions\FrameworkException;
 use CodeIgniter\HotReloader\HotReloader;
 
 /*
@@ -26,7 +25,14 @@ use CodeIgniter\HotReloader\HotReloader;
 Events::on('pre_system', static function (): void {
     if (ENVIRONMENT !== 'testing') {
         if (ini_get('zlib.output_compression')) {
-            throw FrameworkException::forEnabledZlibOutputCompression();
+            @ini_set('zlib.output_compression', '0');
+        }
+
+        if (ini_get('zlib.output_compression')) {
+            // Some shared hosts (LiteSpeed/cPanel) force zlib.output_compression
+            // via PHP_INI_PERDIR so it cannot be turned off at runtime. Log and
+            // continue instead of hard-failing every request.
+            log_message('warning', 'zlib.output_compression is forced on by server; continuing.');
         }
 
         while (ob_get_level() > 0) {

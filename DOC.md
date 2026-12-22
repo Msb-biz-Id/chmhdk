@@ -495,6 +495,15 @@ mysql -u cpuser_chmuser -p cpuser_chmdb < ~/backup_chm_YYYY-MM-DD.sql
 | Session error / tidak bisa login | `session.savePath` diisi path salah (mis. path lokal Windows) | Kosongkan `session.savePath` di `.env` (otomatis `writable/session`) dan `chmod 775 writable/session` |
 | Upload gagal | folder `public/uploads` tidak writable / `upload_max_filesize` kecil | chmod 775, naikkan `upload_max_filesize` & `post_max_size` |
 | Error `Array to string conversion` | kode lama | Pastikan update terbaru (sudah diperbaiki) |
+| `FrameworkException: Your zlib.output_compression ini directive is turned on` (500 di hosting) | Hosting LiteSpeed/cPanel menyalakan `zlib.output_compression` | Sudah diakali di `app/Config/Events.php` (coba `ini_set` lalu lanjut). Bila tetap, matikan di MultiPHP INI Editor: `zlib.output_compression = Off` |
+
+### Catatan `zlib.output_compression`
+
+Bila muncul halaman "Sedang Dalam Perbaikan" di production dan log menunjukkan `Your zlib.output_compression ini directive is turned on`, itu berasal dari directive PHP server (bukan kode aplikasi). `app/Config/Events.php` sekarang mencoba mematikannya via `ini_set`, dan bila host memaksa tetap aktif aplikasi lanjut berjalan. Matikan juga lewat **MultiPHP INI Editor**:
+
+```ini
+zlib.output_compression = Off
+```
 
 ---
 
